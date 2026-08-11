@@ -1,4 +1,5 @@
+#!/bin/bash
 
 taxon="Escherichia coli"
-count="15"
+count="5"
 srun download.sh "${taxon}" "${count}"

@@ -44,7 +44,6 @@ data="./data"
 taxon="$1"
 requested_count="$2"
 
-rm -rf ${data}
 echo "" > ".log"
 mkdir -p "${data}"
 mkdir -p "${data}/temp"
@@ -60,10 +59,10 @@ name=$(jq '.reports[0].taxonomy.current_scientific_name.name' ${metadata})
 children_size="${#children[@]}"
 finished_count=0
 
-if [ "${rank}" == "SPECIES" ]; then
-	echo "Incorrect Taxonomic Level, got '${rank}' expected \'SPECIES\'"
-	exit 1
-fi
+# if [ "${rank}" !~ "*SPECIES*" ]; then
+# 	echo "Incorrect Taxonomic Level, got '${rank}' expected \'SPECIES\'"
+# 	exit 1
+# fi
 
 echo << TAXON_INFO
 Query: ${taxon}
@@ -108,7 +107,8 @@ while [[ ${finished_count} -le ${requested_count} ]]; do
 	srun unzip -q "${zip_path}" -d "${data}/temp"
 
 	genomes=($(find "${data}/temp" -iname "*.fna"))
-	mv "${genomes[0]}" "${data}/genomes/${strain_name}.fna"
+	outpath=$(echo "${data}/genomes/${strain_name}.fna" | sed 's/ /_/g')
+	mv "${genomes[0]}" "${outpath}"
 	rm -r "${data}/ncbi_dataset.zip"
 	rm -r "${data}/temp"
 
